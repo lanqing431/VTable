@@ -1,0 +1,22 @@
+name: Compare original VTable Linux unit tests
+on:
+  push:
+    branches: ['validate/vtable-5353-linux-baseline']
+permissions:
+  contents: read
+jobs:
+  unit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    env:
+      JEST_ELECTRON_NO_SANDBOX: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: '182ead454eb478ac6ea3ddfe8ad8b385ca63897f'
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.22.2'
+      - run: node common/scripts/install-run-rush.js install --bypass-policy
+      - run: xvfb-run -a node common/scripts/install-run-rush.js test -t @visactor/vtable-search
