@@ -1,13 +1,11 @@
 # This workflow will do a clean installation of node dependencies, cache/restore them, build the source code and run tests across different versions of node
 # For more information see: https://docs.github.com/en/actions/automating-builds-and-tests/building-and-testing-nodejs
 
-name: Unit test CI
+name: Validate VTable official unit tests
 
 on:
   push:
-    branches: ['main', 'develop']
-  pull_request:
-    branches: ['main', 'develop']
+    branches: ['validate/vtable-5353-macos']
 
 jobs:
   build:
@@ -20,6 +18,9 @@ jobs:
 
     steps:
       - uses: actions/checkout@v3
+        with:
+          ref: '84d22bf0d5a4be7519646b755e3234cf6b7f5672'
+          persist-credentials: false
       - name: Use Node.js ${{ matrix.node-version }}
         uses: actions/setup-node@v3
         with:
