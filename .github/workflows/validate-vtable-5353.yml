@@ -1,0 +1,42 @@
+name: Validate VTable width definitions
+on:
+  push:
+    branches: ['validate/vtable-5353']
+permissions:
+  contents: read
+jobs:
+  visual:
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: '84d22bf0d5a4be7519646b755e3234cf6b7f5672'
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.22.2'
+      - run: node common/scripts/install-run-rush.js install --ignore-hooks
+      - run: node packages/vtable/node_modules/@playwright/test/cli.js install --with-deps chromium
+      - run: node packages/vtable/scripts/visual-test.mjs --baseline 182ead454eb478ac6ea3ddfe8ad8b385ca63897f
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: vtable-visual-report
+          path: .vtable-visual/runs
+          include-hidden-files: true
+  unit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    env:
+      JEST_ELECTRON_NO_SANDBOX: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: '84d22bf0d5a4be7519646b755e3234cf6b7f5672'
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.22.2'
+      - run: node common/scripts/install-run-rush.js install --bypass-policy
+      - run: xvfb-run -a node common/scripts/install-run-rush.js test -t @visactor/vtable-search
